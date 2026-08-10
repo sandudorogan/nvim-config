@@ -23,6 +23,8 @@ t.run(function()
     "<leader>ef",
     "<leader>lg",
     "<leader>ld",
+    "<leader>oc",
+    "<leader>og",
     "<leader>sm",
     "<leader>fn",
   }

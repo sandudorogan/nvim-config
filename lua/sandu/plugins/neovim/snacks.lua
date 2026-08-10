@@ -1,3 +1,5 @@
+local vertical_term = { win = { position = "right", width = 0.5 } }
+
 return {
   "folke/snacks.nvim",
   priority = 1000,
@@ -52,6 +54,9 @@ return {
     { "<leader>ef", function() Snacks.explorer.reveal() end, desc = "Open file explorer on current file" },
     { "<leader>lg", function() Snacks.lazygit() end, desc = "Open lazy git" },
     { "<leader>ld", function() Snacks.terminal("lazydocker") end, desc = "Open Lazydocker floating window" },
+    -- snacks keys terminals by cmd, so these toggle the same session instead of respawning
+    { "<leader>oc", function() Snacks.terminal("claude --dangerously-skip-permissions --continue", vertical_term) end, desc = "Claude Code (yolo)" },
+    { "<leader>og", function() Snacks.terminal("codex --full-auto", vertical_term) end, desc = "Codex (full-auto)" },
     { "<leader>sm", function() Snacks.zen.zoom() end, desc = "Maximize/minimize split" },
     { "<leader>fn", function() Snacks.rename.rename_file() end, desc = "Rename file" },
   },
