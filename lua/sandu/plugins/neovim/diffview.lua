@@ -2,11 +2,14 @@ return {
   {
     "folke/which-key.nvim",
     optional = true,
-    opts = {
-      spec = {
+    -- a function, not a table: lazy merges opts tables by list index, so a plain
+    -- `spec` list here would silently drop the entries other files add
+    opts = function(_, opts)
+      opts.spec = vim.list_extend(opts.spec or {}, {
         { "<leader>g", group = "git" },
-      },
-    },
+      })
+      return opts
+    end,
   },
   {
     "sindrets/diffview.nvim",
