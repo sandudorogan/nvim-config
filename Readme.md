@@ -47,6 +47,7 @@ git clone git@github.com:sandudorogan/nvim-config.git ~/.config/nvim
   - `options.lua`: Customize Neovim settings
   - `keymaps.lua`: Set your preferred shortcuts
   - `groups.lua`: Organize automated commands
+- `lua/sandu/ai/`: Agent review flow (`:AiReview` and the per-repo socket hooks talk to)
 - `lua/sandu/plugins/`: Plugin-specific configurations
 - `after/queries/`: Custom queries for Treesitter
 
@@ -64,6 +65,46 @@ These plugins really elevate the experience:
   - Intelligent bracket auto-pairing
   - Quick text wrapping and surrounding
   - AI-driven text manipulation
+
+## 🤖 Reviewing an Agent's Changes
+
+When Claude Code finishes a turn it nudges Neovim to open what it touched: a tab per changed file with the cursor on the first hunk, plus a quickfix list of every hunk so `]q` walks the whole changeset. `<leader>ar` opens it on demand.
+
+```
+  SessionStart hook ──▶ ai-review-base        git stash create, so your own
+                        ai-review-untracked   uncommitted work stays out
+  Stop hook ──────────▶ ai-review.sock-path ──▶ socket ──▶ :AiReview
+```
+
+### Worktrees
+
+Those stamp files live in the repo's git dir, which for a worktree is its own `.git/worktrees/<name>/`, so every worktree reviews itself and nothing leaks between them. The socket sits in Neovim's run directory rather than the git dir, because worktree paths run past the 104-byte limit on unix socket paths; `ai-review.sock-path` names it.
+
+Reviews use the current repo by default. An explicit worktree review uses its stamped base or the commit it forked from, so the diff includes committed and uncommitted changes.
+
+`:AiReview {dir}` targets a worktree explicitly and `:AiReview!` rebuilds a changeset that has not moved.
+
+Ask about what you're reading with `<leader>ams` (selection → CodeCompanion), or `/ai_changes` in a chat to hand over the whole diff. That chat answers questions; it cannot touch the agent's branch.
+
+To make the agent fix something, comment on it instead. `<leader>an` asks for a note and sends it straight into the running Claude terminal:
+
+```
+  ]q            jump to the change
+  <leader>an    write the note        (or select lines first for a range)
+
+  claude receives:
+    review comment on /w/iprally/api/core.clj:143 — this swallows the error
+```
+
+The agent fixes it on its own branch, the Stop hook fires, and the review reopens with the fix.
+
+The Neovim side is agent-agnostic, so another agent only needs one more trigger script:
+
+| Agent | Where its hooks live |
+| --- | --- |
+| Claude Code | `~/.claude/settings.json` — `SessionStart`, `Stop` |
+| Codex | `~/.codex/config.toml` — `notify`, a single slot, so chain rather than replace |
+| Cursor | `~/.cursor/hooks.json` |
 
 ## ✏️ Make It Yours
 

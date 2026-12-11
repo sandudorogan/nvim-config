@@ -2,6 +2,10 @@ require("sandu.core.options")
 require("sandu.core.keymaps")
 require("sandu.core.groups")
 
+require("sandu.ai.review").setup()
+require("sandu.ai.comment").setup()
+vim.schedule(require("sandu.ai.server").start)
+
 -- Dependencies required for this configuration:
 -- 1. Neovim 0.9.0 or higher
 -- 2. Git (for plugin management)
